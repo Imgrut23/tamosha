@@ -12,7 +12,7 @@
 :root[data-theme="dark"]{--bg:#15171a;--sf:#1e2126;--tx:#e8e9eb;--mu:#9aa1ab;--bd:#2d3138;--ac:#7aa2ff;--acs:#1f2a44;--ok:#4cc38a;--oks:#14291f;--no:#ff9a62;--nos:#33200f;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 var(--font);-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 var(--font);-webkit-text-size-adjust:100%;}
 button,input,summary{font-family:var(--font)}
 header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--bd);z-index:5}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
@@ -52,9 +52,15 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--bd);borde
 .doc .dot{margin-top:0;width:9px;height:9px;flex:none;position:relative;top:-1px}
 .doc .ans{margin:0;padding:0;border:0}.doc .acts{margin-top:8px}.doc .btn{padding:6px 12px;font-size:14px}
 .btn.sel{outline:2px solid currentColor}
-main{zoom:var(--z,1)}
 html{touch-action:pan-x pan-y}
-.ans p,.ans li{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;word-spacing:normal;letter-spacing:normal}
+.pbox{overflow-x:auto;overflow-y:hidden;overflow-anchor:none}
+.psize{position:relative;margin:0 auto;overflow:hidden}
+.pbox .doc{position:absolute;left:0;top:0;width:600px;transform-origin:0 0;padding:16px 32px;font-size:18px;line-height:1.5}
+.pbox .doc h2{font-size:21px}
+.pct{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:10px 18px;border-radius:8px;z-index:20;pointer-events:none;opacity:0;transition:opacity .2s}
+.pct.on{opacity:1}
+body,.ans,.doc{overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
+.ans p,.ans li{text-align:left}
 .zm{display:flex;align-items:center;gap:8px;padding:0 0 8px;font-size:14px;color:var(--mu)}
 .zm button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:8px;min-width:44px;height:36px;font-size:16px;cursor:pointer}
 .zm input{flex:1;min-width:0;accent-color:var(--ac)}
@@ -97,7 +103,7 @@ input[type=search]{font-size:17px;padding:12px}
 <div class="top"><h1>⚖️ Таможенное право</h1><button class="theme" id="th" aria-label="Тема">◐</button></div>
 <div class="bar" id="bar"></div><div class="stats" id="st"></div>
 <nav id="nav"><button data-m="list">Конспект</button><button data-m="cards">Карточки</button><button data-m="test">Тест</button></nav>
-<div class="zm"><button id="zm" aria-label="Уменьшить текст">A−</button><input type="range" id="zr" min="50" max="150" step="5" value="100" aria-label="Масштаб текста"><button id="zp" aria-label="Увеличить текст">A+</button><span id="zv">100%</span></div>
+<div class="zm"><button id="zm" aria-label="Отдалить страницу">−</button><input type="range" id="zr" min="50" max="300" step="5" value="100" aria-label="Масштаб страницы"><button id="zp" aria-label="Приблизить страницу">+</button><span id="zv">100%</span></div>
 </div></header>
 <main class="wrap" id="app"></main>
 <script>
@@ -122,7 +128,7 @@ function bindChips(cb){document.querySelectorAll(".chip").forEach(c=>c.onclick=(
 function renderList(){
  const q=query.toLowerCase();
  const items=pool().filter(x=>!q||x.q.toLowerCase().includes(q)||x.a.toLowerCase().includes(q));
- app.innerHTML=`<input type="search" id="q" placeholder="Поиск по вопросам и ответам" value="${query.replace(/"/g,"&quot;")}">${chips()}<div class="meta" style="margin-bottom:8px">Двумя пальцами — размер текста (50–150%)</div><div class="doc">`+
+ app.innerHTML=`<input type="search" id="q" placeholder="Поиск по вопросам и ответам" value="${query.replace(/"/g,"&quot;")}">${chips()}<div class="meta" style="margin-bottom:8px">Двумя пальцами — масштаб страницы (50–300%)</div><div class="doc">`+
  (items.length?items.map(x=>`<section id="c${x.n}"><h2><span class="dot ${prog[x.n]||""}"></span>${x.n}. ${x.q}</h2><div class="ans">${x.a||"<p class='meta'>В файле для этого вопроса нет ответа.</p>"}</div><div class="acts"><button class="btn ok ${prog[x.n]==="k"?"sel":""}" data-s="k" data-n="${x.n}">✓ Знаю</button><button class="btn no ${prog[x.n]==="r"?"sel":""}" data-s="r" data-n="${x.n}">↻ Повторить</button></div></section>`).join(""):`<div class="center">Ничего не найдено</div>`)+`</div>`;
  const qi=$("#q");qi.oninput=e=>{query=e.target.value;const p=e.target.selectionStart;renderList();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
  bindChips(renderList);
@@ -163,16 +169,28 @@ function renderTest(){
 function render(){head();if(mode==="list")renderList();else if(mode==="test")renderTest();else renderCards(false)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==="cards")newDeck();if(mode==="test")T.v="menu";render()});
 $("#th").onclick=()=>{const d=document.documentElement,c=d.getAttribute("data-theme");const dark=c?c==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
-function setZ(v){v=Math.min(150,Math.max(50,v));document.documentElement.style.setProperty("--z",v/100);$("#zr").value=v;$("#zv").textContent=v+"%";try{localStorage.setItem("tp-zoom",v)}catch(e){}}
-$("#zr").oninput=e=>setZ(+e.target.value);$("#zm").onclick=()=>setZ(+$("#zr").value-10);$("#zp").onclick=()=>setZ(+$("#zr").value+10);
+let Z=100,box=null,size=null,page=null,pt;
+const badge=document.body.appendChild(Object.assign(document.createElement("div"),{className:"pct"}));
+function fit(){if(!page||!page.isConnected)return;const k=box.clientWidth/600*Z/100;page.style.transform="scale("+k+")";size.style.width=600*k+"px";size.style.height=page.offsetHeight*k+"px"}
+const ro=new ResizeObserver(fit);
+function wrap(){const d=document.querySelector("main .doc");$(".zm").style.display=d?"":"none";if(!d||d.parentNode.className==="psize")return;
+box=document.createElement("div");box.className="pbox";size=document.createElement("div");size.className="psize";d.before(box);box.append(size);size.append(d);page=d;ro.disconnect();ro.observe(d);ro.observe(box);fit()}
+function setZ(v,x,y){v=Math.round(Math.min(300,Math.max(50,v)));const on=page&&page.isConnected;let r,fx,fy;
+if(on){x??=innerWidth/2;y??=innerHeight/2;r=size.getBoundingClientRect();fx=(x-r.left)/r.width;fy=(y-r.top)/r.height}
+Z=v;$("#zr").value=v;$("#zv").textContent=v+"%";fit();
+if(on){r=size.getBoundingClientRect();box.scrollLeft+=r.left+fx*r.width-x;scrollBy({top:r.top+fy*r.height-y,behavior:"instant"})}
+try{localStorage.setItem("tp-page-zoom",v)}catch(e){}}
+function show(){badge.textContent=Z+"%";badge.classList.add("on");clearTimeout(pt);pt=setTimeout(()=>badge.classList.remove("on"),700)}
+$("#zr").oninput=e=>setZ(+e.target.value);$("#zm").onclick=()=>setZ(Z-10);$("#zp").onclick=()=>setZ(Z+10);
 let pd=0,pz=100;const pdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-document.addEventListener("touchstart",e=>{if(e.touches.length===2){pd=pdist(e);pz=+$("#zr").value}},{passive:true});
-document.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){e.preventDefault();setZ(Math.round(pz*pdist(e)/pd/5)*5)}},{passive:false});
+document.addEventListener("touchstart",e=>{if(e.touches.length===2){pd=pdist(e);pz=Z}},{passive:true});
+document.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){e.preventDefault();const t=e.touches;setZ(pz*pdist(e)/pd,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);show()}},{passive:false});
 document.addEventListener("touchend",e=>{if(e.touches.length<2)pd=0},{passive:true});
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("gesturechange",e=>e.preventDefault());
-let z0=100;try{z0=+localStorage.getItem("tp-zoom")||100}catch(e){}
-setZ(z0);
+new MutationObserver(wrap).observe(document.querySelector("main"),{childList:true,subtree:true});
+let z0=100;try{z0=+localStorage.getItem("tp-page-zoom")||100}catch(e){}
+setZ(z0);wrap();
 render();
 </script>
 </body>
