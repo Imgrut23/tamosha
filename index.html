@@ -96,6 +96,11 @@ input[type=search]{font-size:17px;padding:12px}
 .expl summary{font-size:17px;padding:6px 0}
 .meta{font-size:15px}
 }
+header .top,header .bar,header .stats,header .zm{display:none!important}
+header nav{padding:6px 0}
+header nav button{min-height:38px;padding-top:6px;padding-bottom:6px}
+#q,#q~.chips,#q~.meta{display:none!important}
+.doc .acts{display:none!important}
 </style>
 </head>
 <body>
@@ -126,6 +131,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function chips(){return `<div class="chips">${[["all","Все"],["new","Не изучено"],["r","Повторить"],["k","Знаю"]].map(([v,l])=>`<span class="chip ${filter===v?"on":""}" data-f="${v}">${l}</span>`).join("")}</div>`}
 function bindChips(cb){document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{filter=c.dataset.f;cb()})}
 function renderList(){
+ filter="all";query="";
  const q=query.toLowerCase();
  const items=pool().filter(x=>!q||x.q.toLowerCase().includes(q)||x.a.toLowerCase().includes(q));
  app.innerHTML=`<input type="search" id="q" placeholder="Поиск по вопросам и ответам" value="${query.replace(/"/g,"&quot;")}">${chips()}<div class="meta" style="margin-bottom:8px">Двумя пальцами — масштаб страницы (50–300%)</div><div class="doc">`+
