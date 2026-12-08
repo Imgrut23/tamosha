@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Таможенное право — учебник-тренажёр</title>
@@ -101,13 +101,14 @@ header nav{padding:6px 0}
 header nav button{min-height:38px;padding-top:6px;padding-bottom:6px}
 #q,#q~.chips,#q~.meta{display:none!important}
 .doc .acts{display:none!important}
+.navrow{display:flex;align-items:center;gap:6px}.navrow nav{flex:1}.navrow .theme{min-width:44px;height:38px;border-radius:10px;background:var(--sf);font-size:18px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><h1>⚖️ Таможенное право</h1><button class="theme" id="th" aria-label="Тема">◐</button></div>
+<div class="top"><h1>⚖️ Таможенное право</h1></div>
 <div class="bar" id="bar"></div><div class="stats" id="st"></div>
-<nav id="nav"><button data-m="list">Конспект</button><button data-m="cards">Карточки</button><button data-m="test">Тест</button></nav>
+<div class="navrow"><nav id="nav"><button data-m="list">Конспект</button><button data-m="cards">Карточки</button><button data-m="test">Тест</button></nav><button class="theme" id="th" aria-label="Тема">◐</button></div>
 <div class="zm"><button id="zm" aria-label="Отдалить страницу">−</button><input type="range" id="zr" min="50" max="300" step="5" value="100" aria-label="Масштаб страницы"><button id="zp" aria-label="Приблизить страницу">+</button><span id="zv">100%</span></div>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -174,7 +175,8 @@ function renderTest(){
 }
 function render(){head();if(mode==="list")renderList();else if(mode==="test")renderTest();else renderCards(false)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==="cards")newDeck();if(mode==="test")T.v="menu";render()});
-$("#th").onclick=()=>{const d=document.documentElement,c=d.getAttribute("data-theme");const dark=c?c==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
+$("#th").onclick=()=>{const d=document.documentElement,c=d.getAttribute("data-theme");const dark=c?c==="dark":matchMedia("(prefers-color-scheme: dark)").matches;const n=dark?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("tp-theme",n)}catch(e){}};
+try{const t=localStorage.getItem("tp-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}
 let Z=100,box=null,size=null,page=null,pt;
 const badge=document.body.appendChild(Object.assign(document.createElement("div"),{className:"pct"}));
 function fit(){if(!page||!page.isConnected)return;const k=box.clientWidth/600*Z/100;page.style.transform="scale("+k+")";size.style.width=600*k+"px";size.style.height=page.offsetHeight*k+"px"}
