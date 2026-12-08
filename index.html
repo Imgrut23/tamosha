@@ -102,6 +102,24 @@ header nav button{min-height:38px;padding-top:6px;padding-bottom:6px}
 #q,#q~.chips,#q~.meta{display:none!important}
 .doc .acts{display:none!important}
 .navrow{display:flex;align-items:center;gap:6px}.navrow nav{flex:1}.navrow .theme{min-width:44px;height:38px;border-radius:10px;background:var(--sf);font-size:18px}
+header{position:static}
+.opt:disabled{opacity:1}
+.opt.good{border:2px solid var(--ok);background:var(--oks)}
+.opt.bad{border:2px solid var(--no);background:var(--nos)}
+.opt.good b{background:var(--ok);color:#fff}.opt.bad b{background:var(--no);color:#fff}
+@media (max-width:600px){
+.bar2{margin:0 0 6px}
+.bar2~.meta{font-size:14px;margin-bottom:6px}
+.bar2~.card{padding:12px}
+.bar2~.card .big{font-size:18px;line-height:1.35;margin:2px 0 10px}
+.opt{align-items:center;gap:10px;padding:10px 12px;margin:8px 0 0;font-size:16px;line-height:1.35;min-height:52px;background:var(--sf)}
+.opt b{width:26px;height:26px;font-size:14px}
+.card:has(.expl){margin-bottom:8px}
+.expl+.acts{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd);z-index:6}
+.expl+.acts .btn{min-height:50px}
+main:has(.expl){padding-bottom:90px}
+#ex{background:none;border:0;color:var(--mu);font-size:15px;min-height:40px}
+}
 </style>
 </head>
 <body>
