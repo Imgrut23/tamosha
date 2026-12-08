@@ -52,6 +52,13 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--bd);borde
 .doc .dot{margin-top:0;width:9px;height:9px;flex:none;position:relative;top:-1px}
 .doc .ans{margin:0;padding:0;border:0}.doc .acts{margin-top:8px}.doc .btn{padding:6px 12px;font-size:14px}
 .btn.sel{outline:2px solid currentColor}
+main{zoom:var(--z,1)}
+html{touch-action:pan-x pan-y}
+.ans p,.ans li{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;word-spacing:normal;letter-spacing:normal}
+.zm{display:flex;align-items:center;gap:8px;padding:0 0 8px;font-size:14px;color:var(--mu)}
+.zm button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:8px;min-width:44px;height:36px;font-size:16px;cursor:pointer}
+.zm input{flex:1;min-width:0;accent-color:var(--ac)}
+.zm span{min-width:42px;text-align:right}
 .opt{display:flex;gap:12px;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;font:inherit;font-size:15px;cursor:pointer;line-height:1.45}
 .opt b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;font-size:13px}
 .opt:disabled{cursor:default;color:var(--tx)}
@@ -90,6 +97,7 @@ input[type=search]{font-size:17px;padding:12px}
 <div class="top"><h1>⚖️ Таможенное право</h1><button class="theme" id="th" aria-label="Тема">◐</button></div>
 <div class="bar" id="bar"></div><div class="stats" id="st"></div>
 <nav id="nav"><button data-m="list">Конспект</button><button data-m="cards">Карточки</button><button data-m="test">Тест</button></nav>
+<div class="zm"><button id="zm" aria-label="Уменьшить текст">A−</button><input type="range" id="zr" min="50" max="150" step="5" value="100" aria-label="Масштаб текста"><button id="zp" aria-label="Увеличить текст">A+</button><span id="zv">100%</span></div>
 </div></header>
 <main class="wrap" id="app"></main>
 <script>
@@ -114,7 +122,7 @@ function bindChips(cb){document.querySelectorAll(".chip").forEach(c=>c.onclick=(
 function renderList(){
  const q=query.toLowerCase();
  const items=pool().filter(x=>!q||x.q.toLowerCase().includes(q)||x.a.toLowerCase().includes(q));
- app.innerHTML=`<input type="search" id="q" placeholder="Поиск по вопросам и ответам" value="${query.replace(/"/g,"&quot;")}">${chips()}<div class="doc">`+
+ app.innerHTML=`<input type="search" id="q" placeholder="Поиск по вопросам и ответам" value="${query.replace(/"/g,"&quot;")}">${chips()}<div class="meta" style="margin-bottom:8px">Двумя пальцами — размер текста (50–150%)</div><div class="doc">`+
  (items.length?items.map(x=>`<section id="c${x.n}"><h2><span class="dot ${prog[x.n]||""}"></span>${x.n}. ${x.q}</h2><div class="ans">${x.a||"<p class='meta'>В файле для этого вопроса нет ответа.</p>"}</div><div class="acts"><button class="btn ok ${prog[x.n]==="k"?"sel":""}" data-s="k" data-n="${x.n}">✓ Знаю</button><button class="btn no ${prog[x.n]==="r"?"sel":""}" data-s="r" data-n="${x.n}">↻ Повторить</button></div></section>`).join(""):`<div class="center">Ничего не найдено</div>`)+`</div>`;
  const qi=$("#q");qi.oninput=e=>{query=e.target.value;const p=e.target.selectionStart;renderList();const n=$("#q");n.focus();n.setSelectionRange(p,p)};
  bindChips(renderList);
@@ -155,6 +163,16 @@ function renderTest(){
 function render(){head();if(mode==="list")renderList();else if(mode==="test")renderTest();else renderCards(false)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;if(mode==="cards")newDeck();if(mode==="test")T.v="menu";render()});
 $("#th").onclick=()=>{const d=document.documentElement,c=d.getAttribute("data-theme");const dark=c?c==="dark":matchMedia("(prefers-color-scheme: dark)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
+function setZ(v){v=Math.min(150,Math.max(50,v));document.documentElement.style.setProperty("--z",v/100);$("#zr").value=v;$("#zv").textContent=v+"%";try{localStorage.setItem("tp-zoom",v)}catch(e){}}
+$("#zr").oninput=e=>setZ(+e.target.value);$("#zm").onclick=()=>setZ(+$("#zr").value-10);$("#zp").onclick=()=>setZ(+$("#zr").value+10);
+let pd=0,pz=100;const pdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+document.addEventListener("touchstart",e=>{if(e.touches.length===2){pd=pdist(e);pz=+$("#zr").value}},{passive:true});
+document.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){e.preventDefault();setZ(Math.round(pz*pdist(e)/pd/5)*5)}},{passive:false});
+document.addEventListener("touchend",e=>{if(e.touches.length<2)pd=0},{passive:true});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("gesturechange",e=>e.preventDefault());
+let z0=100;try{z0=+localStorage.getItem("tp-zoom")||100}catch(e){}
+setZ(z0);
 render();
 </script>
 </body>
